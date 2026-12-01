@@ -1,7 +1,7 @@
 "use client"
 
 import { usePathname } from "next/navigation"
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { EN_DESCRIPTION, EN_TITLE, LANGUAGE_COOKIE } from "./site-meta"
 import { translations, type Language } from "./translations"
 
@@ -17,6 +17,14 @@ const STORAGE_KEY = "ion-group-language"
 
 function writeCookie(lang: Language) {
   document.cookie = `${LANGUAGE_COOKIE}=${lang}; Path=/; Max-Age=31536000; SameSite=Lax`
+}
+
+// Russian copy is longer, so the page grows on a language switch. In the middle of the page the browser's
+// own scroll anchoring keeps the reader in place; at the very bottom it can't (the page grows below the
+// anchor), so keep a reader who was at the bottom at the bottom.
+function isAtBottom() {
+  const doc = document.documentElement
+  return window.scrollY > 0 && window.scrollY + window.innerHeight >= doc.scrollHeight - 8
 }
 
 function setNamedMeta(name: string, content: string | null) {
@@ -61,11 +69,21 @@ export function LanguageProvider({
   const [language, setLanguageState] = useState<Language>(initialLanguage)
   const pathname = usePathname()
 
+  const keepBottomRef = useRef(false)
+
   const setLanguage = (lang: Language) => {
+    if (lang !== language) keepBottomRef.current = isAtBottom()
     setLanguageState(lang)
     localStorage.setItem(STORAGE_KEY, lang)
     writeCookie(lang)
   }
+
+  // Runs after the new texts are in the DOM and before paint.
+  useLayoutEffect(() => {
+    if (!keepBottomRef.current) return
+    keepBottomRef.current = false
+    window.scrollTo({ top: document.documentElement.scrollHeight - window.innerHeight, behavior: "instant" })
+  }, [language])
 
   useEffect(() => {
     if (!hasCookie) {

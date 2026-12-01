@@ -3,7 +3,8 @@
 import Link from "next/link"
 import { useEffect, useId, useRef, useState } from "react"
 import { useLanguage } from "@/lib/language-context"
-import { CALENDLY } from "@/lib/translations"
+import { scrollToTop } from "@/lib/scroll"
+import { CALENDLY, translations } from "@/lib/translations"
 import { Mark } from "./mark"
 
 const NAV = [
@@ -17,7 +18,8 @@ const NAV = [
 function LangSwitch() {
   const { language, setLanguage, t } = useLanguage()
   return (
-    <div className="lang" role="group" aria-label={t.a11y.language}>
+    <div className="lang" role="group" aria-label={t.a11y.language} data-lang={language}>
+      <span className="lang-thumb" aria-hidden="true" />
       <button
         type="button"
         className={language === "en" ? "on" : undefined}
@@ -40,9 +42,19 @@ function LangSwitch() {
 
 function Logo({ href, onClick }: { href: string; onClick?: () => void }) {
   const img = <img className="logo2d" src="/brand/ion-lockup-light.svg" alt="" width={1662} height={659} />
-  if (href.startsWith("#")) {
+  if (href === "#top") {
+    // On the home page the logo scrolls to the top. "#top" pointed at the sticky header, which is always in view.
     return (
-      <a href={href} aria-label="ION GROUP" onClick={onClick}>
+      <a
+        href="/"
+        aria-label="ION GROUP"
+        onClick={(event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
+          event.preventDefault()
+          onClick?.()
+          window.requestAnimationFrame(scrollToTop)
+        }}
+      >
         {img}
       </a>
     )
@@ -70,22 +82,74 @@ export function SiteHeader({ variant = "home" }: { variant?: "home" | "terms" })
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
+  // Scroll-spy: the active item is the last nav section whose top has passed a reading line under the header.
+  // At the very bottom of the page the last item wins. After a nav click the clicked item stays active
+  // until the scroll it started has finished.
+  const lockRef = useRef<string | null>(null)
+  const unlockRef = useRef(0)
+  const updateRef = useRef<() => void>(() => {})
+  const releaseLater = (ms: number) => {
+    window.clearTimeout(unlockRef.current)
+    unlockRef.current = window.setTimeout(() => {
+      lockRef.current = null
+      updateRef.current()
+    }, ms)
+  }
   useEffect(() => {
     if (variant !== "home") return
-    const nodes = NAV.map((item) => document.getElementById(item.id)).filter((node): node is HTMLElement => !!node)
-    if (!nodes.length || typeof IntersectionObserver === "undefined") return
-    const obs = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
-        if (visible[0]) setCurrent(visible[0].target.id)
-      },
-      { rootMargin: "-30% 0px -50% 0px", threshold: [0.15, 0.4, 0.7] },
-    )
-    nodes.forEach((node) => obs.observe(node))
-    return () => obs.disconnect()
+    let frame = 0
+    const update = () => {
+      if (lockRef.current) return
+      if (window.scrollY < 8) {
+        setCurrent("")
+        return
+      }
+      const headerH = document.querySelector<HTMLElement>(".header")?.offsetHeight ?? 0
+      const line = headerH + Math.min(window.innerHeight * 0.3, 240)
+      const doc = document.documentElement
+      const atBottom = window.scrollY > 0 && window.innerHeight + window.scrollY >= doc.scrollHeight - 2
+      let id = ""
+      for (const item of NAV) {
+        const node = document.getElementById(item.id)
+        if (node && node.getBoundingClientRect().top <= line) id = item.id
+      }
+      if (atBottom) id = NAV[NAV.length - 1].id
+      setCurrent(id)
+    }
+    updateRef.current = update
+    const onScroll = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(update)
+      if (lockRef.current) releaseLater(180)
+    }
+    update()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", onScroll)
+    window.addEventListener("hashchange", onScroll)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.clearTimeout(unlockRef.current)
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("resize", onScroll)
+      window.removeEventListener("hashchange", onScroll)
+    }
   }, [variant])
+
+  const pickNav = (id: string) => {
+    lockRef.current = id
+    setCurrent(id)
+    releaseLater(1000) // no scroll at all (already there): release after 1 s
+  }
+
+  // Close the mobile menu when the layout switches to desktop (rotation, window resize).
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)")
+    const onChange = () => {
+      if (mq.matches) setOpen(false)
+    }
+    mq.addEventListener("change", onChange)
+    return () => mq.removeEventListener("change", onChange)
+  }, [])
 
   useEffect(() => {
     document.body.classList.toggle("menu-open", open)
@@ -121,6 +185,12 @@ export function SiteHeader({ variant = "home" }: { variant?: "home" | "terms" })
     return () => document.body.classList.remove("menu-open")
   }, [])
 
+  // Next.js keeps the old scroll position when the first element of the new page (our sticky header) is
+  // already "in view", so /terms opened from the footer starts in the middle. Start at the top unless a #hash is set.
+  useEffect(() => {
+    if (variant === "terms" && !window.location.hash) window.scrollTo({ top: 0, behavior: "instant" })
+  }, [variant])
+
   const closeAndScroll = (id: string) => {
     setOpen(false)
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -154,15 +224,20 @@ export function SiteHeader({ variant = "home" }: { variant?: "home" | "terms" })
                 className={current === item.id ? "nav-link is-current" : "nav-link"}
                 href={`#${item.id}`}
                 aria-current={current === item.id ? "true" : undefined}
+                onClick={() => pickNav(item.id)}
               >
-                {t.nav[item.key]}
+                <span>{t.nav[item.key]}</span>
+                <span className="cta-sizer" aria-hidden="true">{translations.en.nav[item.key]}</span>
+                <span className="cta-sizer" aria-hidden="true">{translations.ru.nav[item.key]}</span>
               </a>
             ))}
           </nav>
           <div className="header-right">
             <LangSwitch />
-            <a className="btn btn-primary btn-sm" href={CALENDLY} target="_blank" rel="noopener">
-              {t.cta.book}
+            <a className="btn btn-primary btn-sm header-cta" href={CALENDLY} target="_blank" rel="noopener">
+              <span>{t.cta.book}</span>
+              <span className="cta-sizer" aria-hidden="true">{translations.en.cta.book}</span>
+              <span className="cta-sizer" aria-hidden="true">{translations.ru.cta.book}</span>
             </a>
             <button
               ref={burgerRef}
@@ -204,6 +279,7 @@ export function SiteHeader({ variant = "home" }: { variant?: "home" | "terms" })
               href={`#${item.id}`}
               onClick={(event) => {
                 event.preventDefault()
+                pickNav(item.id)
                 closeAndScroll(item.id)
               }}
             >
