@@ -1,17 +1,11 @@
-import { LanguageProvider } from "@/lib/language-context"
-import { HeroSplash } from "@/components/hero-splash"
-import { MainContent } from "@/components/main-content"
+import type { Metadata } from "next"
+import { HomePage } from "@/components/site/home-page"
+import { homeMetadata } from "@/lib/seo"
 
-export default function IonGroup() {
-  return (
-    <LanguageProvider>
-      <div className="min-h-screen bg-background text-foreground font-sans">
-        {/* SPLASH — sticky, fades on scroll */}
-        <HeroSplash />
+export async function generateMetadata(): Promise<Metadata> {
+  return homeMetadata()
+}
 
-        {/* MAIN CONTENT — sits on top of sticky hero */}
-        <MainContent />
-      </div>
-    </LanguageProvider>
-  )
+export default function Page() {
+  return <HomePage />
 }

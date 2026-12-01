@@ -1,36 +1,36 @@
 "use client"
 
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
 
 interface RevealProps {
   children: ReactNode
   className?: string
-  delay?: number
 }
 
 /**
- * Fades + lifts its children into view once, when scrolled into the viewport.
- * Degrades safely: if IntersectionObserver is unavailable, content is shown.
+ * Fades a block in and shifts it 16px, once, when it enters the viewport.
+ * Content stays visible without JavaScript and when reduced motion is requested.
  */
-export function Reveal({ children, className = "", delay = 0 }: RevealProps) {
+export function Reveal({ children, className = "" }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null)
-  const [shown, setShown] = useState(false)
+  const [state, setState] = useState<"static" | "hidden" | "shown">("static")
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
-    if (typeof IntersectionObserver === "undefined") {
-      setShown(true)
-      return
-    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (typeof IntersectionObserver === "undefined") return
+    const rect = el.getBoundingClientRect()
+    if (rect.top < window.innerHeight * 0.92) return
+    setState("hidden")
     const obs = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setShown(true)
+          setState("shown")
           obs.disconnect()
         }
       },
-      { threshold: 0.15, rootMargin: "0px 0px -8% 0px" },
+      { threshold: 0.12 },
     )
     obs.observe(el)
     return () => obs.disconnect()
@@ -40,12 +40,15 @@ export function Reveal({ children, className = "", delay = 0 }: RevealProps) {
     <div
       ref={ref}
       className={className}
-      style={{
-        opacity: shown ? 1 : 0,
-        transform: shown ? "translateY(0)" : "translateY(18px)",
-        transition: `opacity 650ms ease-out ${delay}ms, transform 650ms ease-out ${delay}ms`,
-        willChange: "opacity, transform",
-      }}
+      style={
+        state === "static"
+          ? undefined
+          : {
+              opacity: state === "shown" ? 1 : 0,
+              transform: state === "shown" ? "none" : "translateY(16px)",
+              transition: "opacity 420ms cubic-bezier(.2,.7,.2,1), transform 420ms cubic-bezier(.2,.7,.2,1)",
+            }
+      }
     >
       {children}
     </div>

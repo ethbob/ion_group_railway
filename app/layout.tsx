@@ -1,40 +1,46 @@
-import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
-import { Analytics } from '@vercel/analytics/next'
-import './globals.css'
+import type { Metadata } from "next"
+import localFont from "next/font/local"
+import { headers } from "next/headers"
+import { LanguageProvider } from "@/lib/language-context"
+import { getRequestLanguage } from "@/lib/seo"
+import { SITE_URL } from "@/lib/site-meta"
+import "./globals.css"
+import "./site.css"
 
-const _geist = Geist({ subsets: ["latin"] });
-const _geistMono = Geist_Mono({ subsets: ["latin"] });
+const geist = localFont({
+  src: "./fonts/Geist-Variable.woff2",
+  variable: "--font-geist",
+  weight: "100 900",
+  display: "swap",
+})
+
+const unbounded = localFont({
+  src: "./fonts/Unbounded-Variable.woff2",
+  variable: "--font-unbounded",
+  weight: "200 900",
+  display: "swap",
+})
 
 export const metadata: Metadata = {
-  title: 'ION GROUP | Web3 SMM Agency',
-  description: 'ION GROUP works with early-stage Web3 projects that need real community, real content, and real results.',
-  generator: 'v0.app',
-  icons: {
-    icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-    ],
-    apple: '/apple-icon.png',
-  },
+  metadataBase: new URL(SITE_URL),
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const { language, hasCookie } = await getRequestLanguage()
+  const pathname = (await headers()).get("x-pathname") ?? ""
+  // Terms is English even when the visitor's language is Russian.
+  const lang = pathname === "/terms" || pathname.startsWith("/terms/") ? "en" : language
+
   return (
-    <html lang="en">
-      <body className="font-sans antialiased">
-        {children}
-        {process.env.NODE_ENV === 'production' && <Analytics />}
+    <html lang={lang} className={`${geist.variable} ${unbounded.variable}`}>
+      <body>
+        <LanguageProvider initialLanguage={language} hasCookie={hasCookie}>
+          {children}
+        </LanguageProvider>
       </body>
     </html>
   )

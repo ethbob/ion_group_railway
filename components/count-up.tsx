@@ -9,24 +9,21 @@ interface CountUpProps {
 
 /**
  * Animates a numeric value up from zero when scrolled into view, preserving any
- * prefix/suffix (e.g. "$1,000,000", "1.2M", "20+"). On mid-size screens
- * (765px < width <= 1220px) large numbers are abbreviated to K/M
- * (e.g. "$1,000,000" -> "$1.0M"). Falls back to the raw string if the value
- * can't be parsed, so it can never break the layout.
+ * prefix or suffix (for example "$1,000,000", "1.2M", "20+"). Falls back to the
+ * raw string if the value can't be parsed.
  */
 export function CountUp({ value, className = "" }: CountUpProps) {
   const ref = useRef<HTMLSpanElement>(null)
   const [display, setDisplay] = useState(value)
   const started = useRef(false)
-  const currentValueRef = useRef(0)
-  const widthRef = useRef(typeof window !== "undefined" ? window.innerWidth : Infinity)
 
   useEffect(() => {
     const el = ref.current
     if (!el) return
 
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     const match = value.match(/^(\D*)([\d.,]+)(\D*)$/)
-    if (!match) {
+    if (reduce || !match) {
       setDisplay(value)
       return
     }
@@ -45,68 +42,44 @@ export function CountUp({ value, className = "" }: CountUpProps) {
     }
 
     const format = (n: number) => {
-      const width = widthRef.current
-      if (width > 765 && width <= 1220) {
-        if (n >= 1e6) return prefix + (n / 1e6).toFixed(1) + "M" + suffix
-        if (n >= 1e3) return prefix + (n / 1e3).toFixed(1) + "K" + suffix
-      }
-
-      let body: string
-      if (hasComma) {
-        body = n.toLocaleString("en-US", {
-          minimumFractionDigits: decimals,
-          maximumFractionDigits: decimals,
-        })
-      } else {
-        body = n.toFixed(decimals)
-      }
+      const body = hasComma
+        ? n.toLocaleString("en-US", {
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals,
+          })
+        : n.toFixed(decimals)
       return prefix + body + suffix
     }
 
-    currentValueRef.current = 0
-    setDisplay(format(0))
-
-    const handleResize = () => {
-      widthRef.current = window.innerWidth
-      setDisplay(format(currentValueRef.current))
-    }
-    window.addEventListener("resize", handleResize)
-
     if (typeof IntersectionObserver === "undefined") {
-      currentValueRef.current = target
-      setDisplay(format(target))
-      return () => window.removeEventListener("resize", handleResize)
+      setDisplay(value)
+      return
     }
 
     const obs = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting && !started.current) {
-            started.current = true
-            const duration = 1400
-            const start = performance.now()
-            const tick = (now: number) => {
-              const p = Math.min(1, (now - start) / duration)
-              const eased = 1 - Math.pow(1 - p, 3)
-              currentValueRef.current = target * eased
-              setDisplay(format(currentValueRef.current))
-              if (p < 1) {
-                requestAnimationFrame(tick)
-              } else {
-                currentValueRef.current = target
-                setDisplay(format(target))
-              }
+      ([entry]) => {
+        if (entry.isIntersecting && !started.current) {
+          started.current = true
+          const duration = 1200
+          const start = performance.now()
+          const tick = (now: number) => {
+            const p = Math.min(1, (now - start) / duration)
+            const eased = 1 - Math.pow(1 - p, 3)
+            if (p < 1) {
+              setDisplay(format(target * eased))
+              requestAnimationFrame(tick)
+            } else {
+              setDisplay(value)
             }
-            requestAnimationFrame(tick)
-            obs.disconnect()
           }
-        },
-        { threshold: 0.5 },
+          requestAnimationFrame(tick)
+          obs.disconnect()
+        }
+      },
+      { threshold: 0.4 },
     )
     obs.observe(el)
-    return () => {
-      obs.disconnect()
-      window.removeEventListener("resize", handleResize)
-    }
+    return () => obs.disconnect()
   }, [value])
 
   return (

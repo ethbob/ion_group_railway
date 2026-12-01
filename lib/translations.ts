@@ -1,6 +1,61 @@
-export const translations = {
+export type Language = "en" | "ru"
+
+export type Copy = {
+  nav: {
+    services: string
+    cases: string
+    process: string
+    faq: string
+    contact: string
+  }
+  cta: { book: string }
+  hero: { line1: string; line2: string; lead: string }
+  stats: { projects: string; raised: string; community: string }
+  services: {
+    line1: string
+    line2: string
+    sub: string
+    items: { title: string; desc: string }[]
+  }
+  cases: {
+    title: string
+    items: { name: string; meta: string; result: string; caption: string; href: string }[]
+  }
+  band: { line1: string; line2: string }
+  process: {
+    line1: string
+    line2: string
+    items: { title: string; desc: string }[]
+  }
+  faq: { title: string; items: { q: string; a: string }[] }
+  pricing: { title: string; body: string; telegram: string; audit: string }
+  contact: { title: string; body: string; manager: string; channel: string }
+  footer: { copy: string; terms: string }
+  a11y: {
+    stats: string
+    slogan: string
+    language: string
+    menu: string
+    close: string
+    navPrimary: string
+    navMenu: string
+  }
+}
+
+export const CALENDLY = "https://calendly.com/limonprog/30min"
+export const TELEGRAM_MANAGER = "https://t.me/ion_contact"
+export const TELEGRAM_CHANNEL = "https://t.me/iongroup_agency"
+
+const caseLinks = {
+  patoshi: "https://t.me/patoshi_community",
+  jamfi: "https://x.com/JamiiFinance",
+  moviton: "https://x.com/MovitOn_P2P",
+  ton: "https://t.me/tonloading",
+  avan: "https://t.me/avanchange",
+}
+
+export const translations: Record<Language, Copy> = {
   en: {
-    // Nav
     nav: {
       services: "Services",
       cases: "Cases",
@@ -8,87 +63,138 @@ export const translations = {
       faq: "FAQ",
       contact: "Contact",
     },
-    // Hero Splash
-    splash: {
-      tagline: "Web3 SMM Agency",
+    cta: { book: "Book a call" },
+    hero: {
       line1: "We don't make noise.",
       line2: "We build socials.",
+      lead: "ION GROUP works with Web3 projects that need professional content, live community and real results.",
     },
-    // Hero Text
-    hero: {
-      tagline: "Web3 SMM Agency",
-      title1: "We don't make noise.",
-      title2: "We build socials.",
-      description: "ION GROUP works with Web3 projects that need professional content, live community and real results.",
-      cta: "Get a free audit",
-      ctaSecondary: "See our work",
-    },
-    // Stats
-    stats: {
-      projects: "Projects",
-      raised: "Raised",
-      community: "Community",
-    },
-    // Services
+    stats: { projects: "Projects", raised: "Raised", community: "Community" },
     services: {
-      label: "What we do",
-      title: "Four services.",
-      titleBreak: "One goal.",
-      description: "With proper analysis you get exactly what your project needs to grow.",
+      line1: "Three services.",
+      line2: "One goal.",
+      sub: "With proper analysis you get exactly what your project needs to grow.",
       items: [
-        { num: "01", title: "SMM Strategy", desc: "Content-plan, Tone of voice, Narrative, Positioning in X, TG, Instagram, Discord" },
-        { num: "02", title: "Content", desc: "Copywrite, visuals, threads, articles - everything a project needs" },
-        { num: "03", title: "Community", desc: "Building and moderation of a living and loyal community" },
-        { num: "04", title: "KOL & PR", desc: "Finding target audience through KOLs" },
+        {
+          title: "SMM Strategy",
+          desc: "Content-plan, Tone of voice, Narrative, Positioning in X, TG, Instagram, Discord",
+        },
+        {
+          title: "Content",
+          desc: "Copy, visuals, threads, articles — everything a project needs",
+        },
+        {
+          title: "Community",
+          desc: "Building and moderation of a living and loyal community",
+        },
       ],
     },
-    // Cases
     cases: {
-      label: "Cases",
       title: "Results speak.",
       items: [
-        { name: "Patoshi", tag: "Mini-app · 2024", stat: "+60K", desc: "followers in 60 days", link: "https://t.me/patoshi_community" },
-        { name: "JamFi", tag: "DeFi · 2025", stat: "$600,000", desc: "raised during presale", link: "https://x.com/JamiiFinance" },
-        { name: "MovitOn", tag: "DeFi · 2025", stat: "Invite to Token2049", desc: "Starting from 0 followers", link: "https://x.com/MovitOn_P2P" },
-        { name: "Ton Loading", tag: "Influencer · 2026", stat: "Top-3 Telegram channel", desc: "about TON ecosystem and gifts", link: "https://t.me/tonloading" },
+        {
+          name: "Patoshi",
+          meta: "Mini-app · 2024",
+          result: "+60K",
+          caption: "followers in 60 days",
+          href: caseLinks.patoshi,
+        },
+        {
+          name: "JamFi",
+          meta: "DeFi · 2025",
+          result: "$600,000",
+          caption: "raised during presale",
+          href: caseLinks.jamfi,
+        },
+        {
+          name: "MovitOn",
+          meta: "DeFi · 2025",
+          result: "Invite to Token2049",
+          caption: "Starting from 0 followers",
+          href: caseLinks.moviton,
+        },
+        {
+          name: "Ton Loading",
+          meta: "Influencer · 2026",
+          result: "Top-3 Telegram channel",
+          caption: "about TON ecosystem and gifts",
+          href: caseLinks.ton,
+        },
+        {
+          name: "AvanChange",
+          meta: "Crypto exchanger",
+          result: "50K+",
+          caption: "subscribers",
+          href: caseLinks.avan,
+        },
       ],
     },
-    // Process
+    band: { line1: "We don't make noise.", line2: "We build socials." },
     process: {
-      label: "How we work",
-      title: "Thoughtful planning.",
-      titleBreak: "Delivers result.",
+      line1: "Thoughtful planning.",
+      line2: "Clear delivery.",
       items: [
-        { num: "01", title: "Audit", desc: "We analyze the project, market and competitors. Just cold facts." },
-        { num: "02", title: "Strategy", desc: "We build the narrative, tone of voice and content plan around the project's goals." },
-        { num: "03", title: "Execute", desc: "We create and publish content, grow the following, engage with the community and other projects." },
-        { num: "04", title: "Report", desc: "Weekly reports. Numbers and analysis." },
+        { title: "Audit", desc: "We analyze the project, market and competitors. Just cold facts." },
+        {
+          title: "Strategy",
+          desc: "We build the narrative, tone of voice and content plan around the project's goals.",
+        },
+        {
+          title: "Execute",
+          desc: "We create and publish content, grow the following, engage with the community and other projects.",
+        },
+        {
+          title: "Report",
+          desc: "Reports as in your package. Numbers and analysis, no slide theatre.",
+        },
       ],
     },
-    // FAQ
     faq: {
-      label: "FAQ",
       title: "Common questions.",
       items: [
-        { q: "Who do we work with?", a: "We work with any web3 project or influencer." },
-        { q: "How long does it take to see results?", a: "First metrics are visible within 2–3 weeks. Steady growth comes within 60 days." },
-        { q: "What's the minimum engagement?", a: "Minimum contract is 2 months. We don't do one-off campaigns." },
-        { q: "How do we start?", a: "Contact us. One call – 30 minutes. That's all we need to find a match." },
+        {
+          q: "Who do we work with?",
+          a: "Crypto, Web3 and iGaming teams, and crypto exchangers that already have a product. If the fit is wrong, we say so on the first pass.",
+        },
+        {
+          q: "How long does it take to see results?",
+          a: "First report in the first month, as in your package. We don't promise a follower count. We ship consistent, on-brand content and honest numbers.",
+        },
+        {
+          q: "What's the minimum engagement?",
+          a: "One month, unless the order form says otherwise.",
+        },
+        {
+          q: "How do we start?",
+          a: "Message the manager. We send a free written audit in 2–3 days. A 30-minute call is optional after that. Once we start, the first content plan arrives within 5 business days.",
+        },
       ],
     },
-    // Contact
-    contact: {
-      label: "Contact",
-      title: "Ready to grow?",
-      description: "Message us — we reply within 24 hours.",
+    pricing: {
+      title: "Packages from $500/month.",
+      body: "For detailed pricing, message us on Telegram.",
+      telegram: "Message us on Telegram",
+      audit:
+        "Free audit. We review your accounts and a few competitors in your segment, then send written findings in 2–3 days. You'll get the gaps, the first fixes, and a clear next step. No call, no obligation. Message the manager to start.",
     },
-    // Footer
-    footer: {
-      copyright: "© 2026 ION GROUP",
+    contact: {
+      title: "Start here.",
+      body: "For a conversation, message the manager. For updates and who we are, follow the channel. We reply within 24 hours.",
+      manager: "Message the manager",
+      channel: "ION GROUP on Telegram",
+    },
+    footer: { copy: "© 2026 ION GROUP", terms: "Terms of Service" },
+    a11y: {
+      stats: "Stats",
+      slogan: "Slogan",
+      language: "Language",
+      menu: "Menu",
+      close: "Close",
+      navPrimary: "Primary",
+      navMenu: "Sections",
     },
   },
   ru: {
-    // Nav
     nav: {
       services: "Услуги",
       cases: "Кейсы",
@@ -96,86 +202,136 @@ export const translations = {
       faq: "FAQ",
       contact: "Контакт",
     },
-    // Hero Splash
-    splash: {
-      tagline: "Web3 SMM Агентство",
+    cta: { book: "Забронировать звонок" },
+    hero: {
       line1: "Мы не создаём шум.",
       line2: "Мы строим соцсети.",
+      lead: "ION GROUP работает с Web3 проектами, которым нужен профессиональный контент, живое комьюнити и реальные результаты.",
     },
-    // Hero Text
-    hero: {
-      tagline: "Web3 SMM Агентство",
-      title1: "Мы не создаём шум.",
-      title2: "Мы строим соцсети.",
-      description: "ION GROUP работает с Web3 проектами, которым нужен профессиональный контент, живое комьюнити и реальные результаты.",
-      cta: "Бесплатный разбор",
-      ctaSecondary: "Наши работы",
-    },
-    // Stats
-    stats: {
-      projects: "Проекты",
-      raised: "Привлечено",
-      community: "Комьюнити",
-    },
-    // Services
+    stats: { projects: "Проекты", raised: "Привлечено", community: "Комьюнити" },
     services: {
-      label: "Что мы делаем",
-      title: "Четыре услуги.",
-      titleBreak: "Одна цель.",
-      description: "При грамотном анализе вы получаете именно то, что нужно вашему проекту для роста.",
+      line1: "Три услуги.",
+      line2: "Одна цель.",
+      sub: "При грамотном анализе вы получаете именно то, что нужно вашему проекту для роста.",
       items: [
-        { num: "01", title: "SMM Стратегия", desc: "Контент-план, Tone of voice, Нарратив, Позиционирование в X, TG, Instagram, Discord" },
-        { num: "02", title: "Контент", desc: "Копирайт, визуалы, треды, статьи — всё, что нужно проекту" },
-        { num: "03", title: "Комьюнити", desc: "Построение и модерация живого и лояльного комьюнити" },
-        { num: "04", title: "KOL & PR", desc: "Поиск целевой аудитории через лидеров мнений" },
+        {
+          title: "SMM Стратегия",
+          desc: "Контент-план, Tone of voice, Нарратив, Позиционирование в X, TG, Instagram, Discord",
+        },
+        {
+          title: "Контент",
+          desc: "Копирайт, визуалы, треды, статьи — всё, что нужно проекту",
+        },
+        {
+          title: "Комьюнити",
+          desc: "Построение и модерация живого и лояльного комьюнити",
+        },
       ],
     },
-    // Cases
     cases: {
-      label: "Кейсы",
       title: "Результаты говорят сами.",
       items: [
-        { name: "Patoshi", tag: "Mini-app · 2024", stat: "+60K", desc: "подписчиков за 60 дней", link: "https://t.me/patoshi_community" },
-        { name: "JamFi", tag: "DeFi · 2025", stat: "$600,000", desc: "привлечено при presale", link: "https://x.com/JamiiFinance" },
-        { name: "MovitOn", tag: "DeFi · 2025", stat: "Приглашение на Token2049", desc: "Начиная с 0 подписчиков", link: "https://x.com/MovitOn_P2P" },
-        { name: "Ton Loading", tag: "Инфлюенсер · 2026", stat: "Топ-3 Telegram-канал", desc: "про экосистему TON и подарки", link: "https://t.me/tonloading" },
+        {
+          name: "Patoshi",
+          meta: "Mini-app · 2024",
+          result: "+60K",
+          caption: "подписчиков за 60 дней",
+          href: caseLinks.patoshi,
+        },
+        {
+          name: "JamFi",
+          meta: "DeFi · 2025",
+          result: "$600,000",
+          caption: "привлечено при presale",
+          href: caseLinks.jamfi,
+        },
+        {
+          name: "MovitOn",
+          meta: "DeFi · 2025",
+          result: "Приглашение на Token2049",
+          caption: "Начиная с 0 подписчиков",
+          href: caseLinks.moviton,
+        },
+        {
+          name: "Ton Loading",
+          meta: "Инфлюенсер · 2026",
+          result: "Топ-3 Telegram-канал",
+          caption: "про экосистему TON и подарки",
+          href: caseLinks.ton,
+        },
+        {
+          name: "AvanChange",
+          // No approved Russian label for "Crypto exchanger", and no year. Omit the meta line.
+          meta: "",
+          result: "50K+",
+          caption: "более 50 тыс. подписчиков",
+          href: caseLinks.avan,
+        },
       ],
     },
-    // Process
+    band: { line1: "Мы не создаём шум.", line2: "Мы строим соцсети." },
     process: {
-      label: "Как мы работаем",
-      title: "Продуманное планирование.",
-      titleBreak: "Даёт результат.",
+      line1: "Продуманное планирование.",
+      line2: "Даёт результат.",
       items: [
-        { num: "01", title: "Аудит", desc: "Анализируем проект, рынок и конкурентов. Только холодные факты." },
-        { num: "02", title: "Стратегия", desc: "Строим нарратив, tone of voice и контент-план под цели проекта." },
-        { num: "03", title: "Исполнение", desc: "Создаём и публикуем контент, растим аудиторию, взаимодействуем с комьюнити и другими проектами." },
-        { num: "04", title: "Отчёт", desc: "Еженедельные отчёты. Цифры и аналитика." },
+        { title: "Аудит", desc: "Анализируем проект, рынок и конкурентов. Только холодные факты." },
+        {
+          title: "Стратегия",
+          desc: "Строим нарратив, tone of voice и контент-план под цели проекта.",
+        },
+        {
+          title: "Исполнение",
+          desc: "Создаём и публикуем контент, растим аудиторию, взаимодействуем с комьюнити и другими проектами.",
+        },
+        {
+          title: "Отчёт",
+          desc: "Отчёты — как в пакете. Цифры и разбор, без презентаций.",
+        },
       ],
     },
-    // FAQ
     faq: {
-      label: "FAQ",
       title: "Частые вопросы.",
       items: [
-        { q: "С кем вы работаете?", a: "С любым web3-проектом или инфлюенсером." },
-        { q: "Сколько времени нужно для результатов?", a: "Первые метрики видны через 2–3 недели. Устойчивый рост — через 60 дней." },
-        { q: "Какой минимальный контракт?", a: "Минимальный контракт — 2 месяца. Мы не делаем разовые кампании." },
-        { q: "Как начать?", a: "Напишите нам. Один звонок — 30 минут. Это всё, что нужно, чтобы понять, подходим ли мы друг другу." },
+        {
+          q: "С кем вы работаете?",
+          a: "С Crypto, Web3 и iGaming-командами и с криптообменниками, у которых уже есть продукт. Если мы не подходим, скажем это на первом разборе.",
+        },
+        {
+          q: "Сколько времени нужно для результатов?",
+          a: "Первый отчёт в первый месяц, как в пакете. Число подписчиков не обещаем. Даём регулярный контент в тоне проекта и честные цифры.",
+        },
+        {
+          q: "Какой минимальный контракт?",
+          a: "Один месяц, если в заявке не указано иное.",
+        },
+        {
+          q: "Как начать?",
+          a: "Напишите менеджеру. За 2–3 дня пришлём бесплатный письменный разбор. Созвон на 30 минут по желанию, после разбора. После старта первый контент-план пришлём в течение 5 рабочих дней.",
+        },
       ],
     },
-    // Contact
-    contact: {
-      label: "Контакт",
-      title: "Готовы расти?",
-      description: "Напишите нам — ответим в течение 24 часов.",
+    pricing: {
+      title: "Пакеты от $500 в месяц.",
+      body: "Подробную цену расскажем в Telegram.",
+      telegram: "Написать в Telegram",
+      audit:
+        "Бесплатный разбор. Смотрим ваши аккаунты и нескольких конкурентов в сегменте и за 2–3 дня присылаем выводы письменно: пробелы, первые правки, следующий шаг. Без созвона и без обязательств. Чтобы начать, напишите менеджеру.",
     },
-    // Footer
-    footer: {
-      copyright: "© 2026 ION GROUP",
+    contact: {
+      title: "С чего начать.",
+      body: "Чтобы обсудить задачу, напишите менеджеру. Канал — описание агентства и новости. Отвечаем в течение 24 часов.",
+      manager: "Написать менеджеру",
+      channel: "Канал ION GROUP",
+    },
+    footer: { copy: "© 2026 ION GROUP", terms: "Terms of Service" },
+    a11y: {
+      stats: "Статистика",
+      slogan: "Слоган",
+      language: "Язык",
+      menu: "Меню",
+      close: "Закрыть",
+      navPrimary: "Основная навигация",
+      navMenu: "Разделы",
     },
   },
-} as const
-
-export type Language = keyof typeof translations
-export type Translations = typeof translations.en
+}
