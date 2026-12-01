@@ -226,9 +226,7 @@ export function SiteHeader({ variant = "home" }: { variant?: "home" | "terms" })
                 aria-current={current === item.id ? "true" : undefined}
                 onClick={() => pickNav(item.id)}
               >
-                <span>{t.nav[item.key]}</span>
-                <span className="cta-sizer" aria-hidden="true">{translations.en.nav[item.key]}</span>
-                <span className="cta-sizer" aria-hidden="true">{translations.ru.nav[item.key]}</span>
+                {t.nav[item.key]}
               </a>
             ))}
           </nav>

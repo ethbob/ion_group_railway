@@ -477,14 +477,20 @@ body.menu-open{overflow:hidden}
 /* Header: centred nav does not move when the right-hand group changes width (EN/RU) */
 @media (min-width:1024px){
   .header .container:has(.nav){display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
+  .header .container:has(.nav)>a:first-child{justify-self:start}
   .header-right{justify-self:end}
 }
-/* Header CTA stays as wide as the longer label, so EN/RU does not shift it. */
-.header .header-cta,.nav-link{display:inline-grid;place-items:center}
-.header .header-cta>span,.nav-link>span{grid-area:1/1}
-.header .header-cta .cta-sizer,.nav-link .cta-sizer{visibility:hidden}
+/* Stable CTA width only where the header button is shown. Mobile keeps .header .btn hidden. */
+@media (min-width:768px){
+  .header .header-cta{display:inline-grid;place-items:center}
+  .header .header-cta>span{grid-area:1/1}
+  .header .header-cta .cta-sizer{visibility:hidden}
+}
+@media (max-width:767px){
+  .header .header-cta{display:none}
+}
 /* Tap targets: the logo art stays its designed size; the link is at least 44px. */
-a:has(> .logo2d){display:inline-flex;align-items:center;min-width:44px;min-height:44px}
+a:has(> .logo2d){display:inline-flex;align-items:center;flex-shrink:0;min-width:44px;min-height:44px}
 .footer-legal a{display:inline-flex;align-items:center;min-height:44px}
 .lang{height:44px;padding:0}
 .lang button{height:44px;min-height:44px}
