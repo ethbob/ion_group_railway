@@ -120,7 +120,7 @@ export function HomePage() {
           </div>
         </section>
 
-        <section className="stats" aria-label="Stats">
+        <section className="stats" aria-label={t.a11y.stats}>
           <div className="container">
             <Reveal>
               <div className="grid">
@@ -187,7 +187,7 @@ export function HomePage() {
           </div>
         </section>
 
-        <section className="band-wrap" aria-label="Slogan">
+        <section className="band-wrap" aria-label={t.a11y.slogan}>
           <div className="container">
             <Reveal>
               <div className="band on-dark">

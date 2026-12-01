@@ -44,10 +44,10 @@ const sections: Section[] = [
           Order Form signed for each engagement.
         </P>
         <P>
-          <B>Provider.</B> ION GROUP, iongroup.agency (&quot;ION GROUP&quot;, &quot;we&quot;, &quot;us&quot;).
+          <B>Provider.</B>{" "}ION GROUP, iongroup.agency (&quot;ION GROUP&quot;, &quot;we&quot;, &quot;us&quot;).
         </P>
         <P>
-          <B>Client.</B> The company, project, DAO or individual named in the Order Form (&quot;Client&quot;,
+          <B>Client.</B>{" "}The company, project, DAO or individual named in the Order Form (&quot;Client&quot;,
           &quot;you&quot;).
         </P>
       </>

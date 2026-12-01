@@ -1,5 +1,6 @@
 "use client"
 
+import { usePathname } from "next/navigation"
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
 import { EN_DESCRIPTION, EN_TITLE, LANGUAGE_COOKIE } from "./site-meta"
 import { translations, type Language } from "./translations"
@@ -58,6 +59,7 @@ export function LanguageProvider({
   children: ReactNode
 }) {
   const [language, setLanguageState] = useState<Language>(initialLanguage)
+  const pathname = usePathname()
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang)
@@ -77,9 +79,10 @@ export function LanguageProvider({
   }, [hasCookie, language])
 
   useEffect(() => {
-    document.documentElement.lang = language
+    // Terms stays English: the page text is English even when the UI language is Russian.
+    document.documentElement.lang = pathname.startsWith("/terms") ? "en" : language
     // Homepage SEO follows the selected language. Russian strings are not approved, so they stay unset.
-    if (window.location.pathname !== "/") return
+    if (pathname !== "/") return
     if (language === "en") {
       document.title = EN_TITLE
       setNamedMeta("description", EN_DESCRIPTION)
@@ -97,7 +100,7 @@ export function LanguageProvider({
       setNamedMeta("twitter:description", null)
       setNamedMeta("twitter:card", null)
     }
-  }, [language])
+  }, [language, pathname])
 
   return (
     <LanguageContext.Provider value={{ language, setLanguage, t: translations[language] }}>

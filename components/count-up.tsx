@@ -9,10 +9,8 @@ interface CountUpProps {
 
 /**
  * Animates a numeric value up from zero when scrolled into view, preserving any
- * prefix/suffix (e.g. "$1,000,000", "1.2M", "20+"). On mid-size screens
- * (765px < width <= 1220px) large numbers are abbreviated to K/M
- * (e.g. "$1,000,000" -> "$1.0M"). Falls back to the raw string if the value
- * can't be parsed, so it can never break the layout.
+ * prefix or suffix (for example "$1,000,000", "1.2M", "20+"). Falls back to the
+ * raw string if the value can't be parsed.
  */
 export function CountUp({ value, className = "" }: CountUpProps) {
   const ref = useRef<HTMLSpanElement>(null)

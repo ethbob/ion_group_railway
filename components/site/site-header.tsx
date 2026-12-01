@@ -15,9 +15,9 @@ const NAV = [
 ] as const
 
 function LangSwitch() {
-  const { language, setLanguage } = useLanguage()
+  const { language, setLanguage, t } = useLanguage()
   return (
-    <div className="lang" role="group" aria-label="RU/EN">
+    <div className="lang" role="group" aria-label={t.a11y.language}>
       <button
         type="button"
         className={language === "en" ? "on" : undefined}
@@ -147,7 +147,7 @@ export function SiteHeader({ variant = "home" }: { variant?: "home" | "terms" })
       <header className={scrolled ? "header is-scrolled" : "header"} id="top">
         <div className="container">
           <Logo href="#top" />
-          <nav className="nav" aria-label="Main">
+          <nav className="nav" aria-label={t.a11y.navPrimary}>
             {NAV.map((item) => (
               <a
                 key={item.id}
@@ -168,7 +168,7 @@ export function SiteHeader({ variant = "home" }: { variant?: "home" | "terms" })
               ref={burgerRef}
               className="burger"
               type="button"
-              aria-label="Menu"
+              aria-label={t.a11y.menu}
               aria-expanded={open}
               aria-controls={menuTitleId}
               onClick={() => setOpen(true)}
@@ -185,7 +185,7 @@ export function SiteHeader({ variant = "home" }: { variant?: "home" | "terms" })
         ref={menuRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Menu"
+        aria-label={t.a11y.menu}
         inert={open ? undefined : true}
       >
         <div className="mmenu-top">
@@ -195,9 +195,9 @@ export function SiteHeader({ variant = "home" }: { variant?: "home" | "terms" })
               setOpen(false)
             }}
           />
-          <button className="mclose" type="button" aria-label="Close" onClick={() => setOpen(false)} />
+          <button className="mclose" type="button" aria-label={t.a11y.close} onClick={() => setOpen(false)} />
         </div>
-        <nav className="mlinks" aria-label="Main">
+        <nav className="mlinks" aria-label={t.a11y.navMenu}>
           {NAV.map((item) => (
             <a
               key={item.id}

@@ -31,6 +31,15 @@ export type Copy = {
   pricing: { title: string; body: string; telegram: string; audit: string }
   contact: { title: string; body: string; manager: string; channel: string }
   footer: { copy: string; terms: string }
+  a11y: {
+    stats: string
+    slogan: string
+    language: string
+    menu: string
+    close: string
+    navPrimary: string
+    navMenu: string
+  }
 }
 
 export const CALENDLY = "https://calendly.com/limonprog/30min"
@@ -175,6 +184,15 @@ export const translations: Record<Language, Copy> = {
       channel: "ION GROUP on Telegram",
     },
     footer: { copy: "© 2026 ION GROUP", terms: "Terms of Service" },
+    a11y: {
+      stats: "Stats",
+      slogan: "Slogan",
+      language: "Language",
+      menu: "Menu",
+      close: "Close",
+      navPrimary: "Primary",
+      navMenu: "Sections",
+    },
   },
   ru: {
     nav: {
@@ -306,5 +324,14 @@ export const translations: Record<Language, Copy> = {
       channel: "Канал ION GROUP",
     },
     footer: { copy: "© 2026 ION GROUP", terms: "Terms of Service" },
+    a11y: {
+      stats: "Статистика",
+      slogan: "Слоган",
+      language: "Язык",
+      menu: "Меню",
+      close: "Закрыть",
+      navPrimary: "Основная навигация",
+      navMenu: "Разделы",
+    },
   },
 }

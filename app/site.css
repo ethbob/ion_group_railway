@@ -122,6 +122,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .hero{min-height:calc(900px - var(--header-h));display:flex;align-items:center;padding-block:var(--s-7) var(--s-8)}
 .hero .grid{align-items:center;width:100%}
 .hero-copy{grid-column:1/span 8}
+.hero-copy{min-width:0}
 .hero-copy .t-display{font-size:58px;letter-spacing:-0.04em;white-space:nowrap}
 .hero-cta{margin-top:var(--s-8);display:flex;gap:var(--s-4)}
 .hero-mark{grid-column:9/span 4;justify-self:end;padding-top:24px}
@@ -233,13 +234,6 @@ a.case:hover .case-go,.case.is-hover .case-go{background:var(--c-ink);color:var(
 
 /* mobile menu */
 .mmenu{display:none}
-.tbd{background:var(--c-ink-08);border-radius:4px;padding:0 4px;font-family:var(--f-mono);font-size:.8em}
-
-/* grid overlay (docs) */
-.grid-overlay{position:fixed;inset:0;pointer-events:none;z-index:100}
-.grid-overlay .container{height:100%}
-.grid-overlay .grid{height:100%}
-.grid-overlay .grid div{background:rgba(140,140,140,.16);box-shadow:inset 1px 0 0 rgba(140,140,140,.5),inset -1px 0 0 rgba(140,140,140,.5)}
 
 /* ===== mobile ===== */
 @media (max-width:767px){
@@ -284,7 +278,7 @@ a.case:hover .case-go,.case.is-hover .case-go{background:var(--c-ink);color:var(
   .qa-ic{width:36px;height:36px}
   .qa-a p{padding:0 0 var(--s-5) 0}
   .pricing{display:flex;flex-direction:column;align-items:stretch}
-  .stickers{order:-1;height:300px;width:350px;margin:0 auto var(--s-7)}
+  .stickers{order:-1;height:300px;width:min(350px,100%);margin:0 auto var(--s-7)}
   .sticker-dark{width:200px;height:200px}
   .sticker-dark img{height:118px}
   .sticker-light{width:180px;height:180px;border-radius:28px}
@@ -306,19 +300,38 @@ a.case:hover .case-go,.case.is-hover .case-go{background:var(--c-ink);color:var(
   .mlinks{margin-top:var(--s-7);display:flex;flex-direction:column}
   .mlinks a{font-family:var(--f-display);font-weight:700;font-size:34px;letter-spacing:-.025em;line-height:1;padding:14px 0;border-bottom:1px solid var(--line)}
   .mmenu .lang{display:inline-flex;margin-top:var(--s-6);align-self:flex-start}
-  .mmenu-bottom{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s-4)}
-  .mmenu-bottom .btn{flex:1}
+  .mmenu-bottom{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s-4);min-width:0;max-width:100%}
+  .mmenu-bottom .btn{flex:1;min-width:0}
   .mmenu-bottom img{height:120px;width:auto}
+}
+@media (max-width:380px){
+  .mmenu-bottom img{height:96px}
+  .mmenu-bottom .btn{padding-inline:16px}
+}
+/* The longest Russian heading word does not fit 36px in a 360px column. */
+@media (max-width:389px){
+  .t-h1{font-size:32px}
 }
 @media (min-width:768px) and (max-width:1199px){
   :root{--margin:40px}
-  .hero-copy .t-display{font-size:44px}
-  .hero-mark img{height:440px}
+}
+/* Below 1366 the headline scales and may wrap, and the mark stays inside its column.
+   1366 and 1440 keep the 58px single-line headline and the 600px mark. */
+@media (min-width:768px) and (max-width:1365px){
+  .nav{gap:clamp(8px,1.4vw,28px)}
+  .header-right{gap:12px;flex-shrink:0}
+  .header .container{gap:12px;min-width:0}
+  .header .btn-sm{padding-inline:16px}
+  .hero-copy .t-display{
+    font-size:clamp(32px,3.2vw + 8px,52px);
+    letter-spacing:-0.035em;
+    white-space:normal;
+  }
 }
 
 
-/* sized 3D renders keep their aspect; never stretch */
-.hero-mark img,.band-mark img,.sticker img,.contact-mark img,.mmenu-bottom img{max-width:none;width:auto}
+/* sized 3D renders keep their aspect; never stretch. The hero mark is constrained below. */
+.band-mark img,.sticker img,.contact-mark img,.mmenu-bottom img{max-width:none;width:auto}
 .hero-mark picture,.band-mark picture,.sticker picture,.contact-mark picture,.mmenu-bottom picture{display:block}
 body.menu-open{overflow:hidden}
 .footer-links .link{min-height:44px}
@@ -367,5 +380,23 @@ body.menu-open{overflow:hidden}
     animation-iteration-count:1 !important;
     transition-duration:.01ms !important;
     scroll-behavior:auto !important;
+  }
+}
+@media (min-width:768px) and (max-width:1023px){
+  .stickers{height:400px}
+  .sticker-dark{width:220px;height:220px}
+  .sticker-dark img{height:130px}
+  .sticker-light{width:190px;height:190px}
+  .sticker-light img{height:118px;margin-top:10px}
+}
+@media (min-width:768px) and (max-width:1365px){
+  .hero-mark{max-width:100%;min-width:0}
+  .hero-mark picture{display:block;max-width:100%}
+  .hero-mark img{
+    height:auto;
+    width:auto;
+    max-width:100%;
+    max-height:clamp(280px,42vw,520px);
+    margin-right:0;
   }
 }
