@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation"
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
+import { languageFromPath } from "./locale-path"
 import { EN_DESCRIPTION, EN_TITLE, LANGUAGE_COOKIE } from "./site-meta"
 import { translations, type Language } from "./translations"
 
@@ -59,7 +60,7 @@ function setPropertyMeta(property: string, content: string | null) {
 
 export function LanguageProvider({
   initialLanguage,
-  hasCookie,
+  hasCookie: _hasCookie,
   children,
 }: {
   initialLanguage: Language
@@ -86,21 +87,16 @@ export function LanguageProvider({
   }, [language])
 
   useEffect(() => {
-    if (!hasCookie) {
-      const stored = localStorage.getItem(STORAGE_KEY)
-      if ((stored === "en" || stored === "ru") && stored !== language) {
-        setLanguage(stored)
-        return
-      }
-    }
-    localStorage.setItem(STORAGE_KEY, language)
-  }, [hasCookie, language])
+    const fromPath = languageFromPath(pathname)
+    setLanguageState(fromPath)
+    localStorage.setItem(STORAGE_KEY, fromPath)
+    writeCookie(fromPath)
+  }, [pathname])
 
   useEffect(() => {
-    // Terms stays English: the page text is English even when the UI language is Russian.
-    document.documentElement.lang = pathname.startsWith("/terms") ? "en" : language
+    document.documentElement.lang = languageFromPath(pathname)
     // The Russian tab uses the English title and description. There is no separate Russian SEO copy.
-    if (pathname !== "/") return
+    if (pathname !== "/" && pathname !== "/ru") return
     document.title = EN_TITLE
     setNamedMeta("description", EN_DESCRIPTION)
     setPropertyMeta("og:title", EN_TITLE)

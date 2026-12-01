@@ -1,14 +1,10 @@
-import type { Metadata } from "next"
 import type { ReactNode } from "react"
 import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
 import { TermsToc } from "@/components/site/terms-toc"
+import { termsMetadata } from "@/lib/seo"
 
-export const metadata: Metadata = {
-  title: { absolute: "Terms of Service — ION GROUP" },
-  description: "Terms of Service for ION GROUP, a Web3 SMM agency.",
-  alternates: { canonical: "/terms" },
-}
+export const metadata = termsMetadata("en")
 
 const LAST_UPDATED = "9 October 2026"
 

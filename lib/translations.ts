@@ -122,7 +122,7 @@ export const translations: Record<Language, Copy> = {
         },
         {
           name: "AvanChange",
-          meta: "Crypto exchanger",
+          meta: "Crypto exchange",
           result: "50K+",
           caption: "subscribers",
           href: caseLinks.avan,
@@ -261,7 +261,7 @@ export const translations: Record<Language, Copy> = {
         },
         {
           name: "AvanChange",
-          // No approved Russian label for "Crypto exchanger", and no year. Omit the meta line.
+          // No approved Russian label for "Crypto exchange", and no year. Omit the meta line.
           meta: "",
           result: "50K+",
           caption: "более 50 тыс. подписчиков",
