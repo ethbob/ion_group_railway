@@ -12,23 +12,10 @@ export async function getRequestLanguage(): Promise<{ language: Language; hasCoo
   return { language: raw === "ru" ? "ru" : "en", hasCookie }
 }
 
-export function homeMetadata(language: Language): Metadata {
-  const base: Metadata = {
+export function homeMetadata(): Metadata {
+  return {
     metadataBase: new URL(SITE_URL),
     alternates: { canonical: "/" },
-  }
-  // Russian title and description are not approved. Leave them empty.
-  if (language === "ru") {
-    return {
-      ...base,
-      title: { absolute: "" },
-      description: undefined,
-      openGraph: { url: SITE_URL, type: "website", siteName: "ION GROUP" },
-      twitter: { card: "summary" },
-    }
-  }
-  return {
-    ...base,
     title: { absolute: EN_TITLE },
     description: EN_DESCRIPTION,
     openGraph: {

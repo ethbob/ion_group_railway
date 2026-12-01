@@ -81,25 +81,15 @@ export function LanguageProvider({
   useEffect(() => {
     // Terms stays English: the page text is English even when the UI language is Russian.
     document.documentElement.lang = pathname.startsWith("/terms") ? "en" : language
-    // Homepage SEO follows the selected language. Russian strings are not approved, so they stay unset.
+    // The Russian tab uses the English title and description. There is no separate Russian SEO copy.
     if (pathname !== "/") return
-    if (language === "en") {
-      document.title = EN_TITLE
-      setNamedMeta("description", EN_DESCRIPTION)
-      setPropertyMeta("og:title", EN_TITLE)
-      setPropertyMeta("og:description", EN_DESCRIPTION)
-      setNamedMeta("twitter:card", "summary")
-      setNamedMeta("twitter:title", EN_TITLE)
-      setNamedMeta("twitter:description", EN_DESCRIPTION)
-    } else {
-      document.title = ""
-      setNamedMeta("description", null)
-      setPropertyMeta("og:title", null)
-      setPropertyMeta("og:description", null)
-      setNamedMeta("twitter:title", null)
-      setNamedMeta("twitter:description", null)
-      setNamedMeta("twitter:card", null)
-    }
+    document.title = EN_TITLE
+    setNamedMeta("description", EN_DESCRIPTION)
+    setPropertyMeta("og:title", EN_TITLE)
+    setPropertyMeta("og:description", EN_DESCRIPTION)
+    setNamedMeta("twitter:card", "summary")
+    setNamedMeta("twitter:title", EN_TITLE)
+    setNamedMeta("twitter:description", EN_DESCRIPTION)
   }, [language, pathname])
 
   return (

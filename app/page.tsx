@@ -1,10 +1,9 @@
 import type { Metadata } from "next"
 import { HomePage } from "@/components/site/home-page"
-import { getRequestLanguage, homeMetadata } from "@/lib/seo"
+import { homeMetadata } from "@/lib/seo"
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { language } = await getRequestLanguage()
-  return homeMetadata(language)
+  return homeMetadata()
 }
 
 export default function Page() {

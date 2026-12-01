@@ -343,8 +343,8 @@ const sections: Section[] = [
     body: (
       <>
         <P>
-          These Terms and any dispute arising from them are governed by the laws. The courts
-          have exclusive jurisdiction.
+          These Terms and any dispute arising from them are governed by the laws of England and Wales. The courts
+          of England and Wales have exclusive jurisdiction.
         </P>
         <P>Before going to court, both parties will try to resolve any dispute in good faith within 30 days.</P>
       </>
