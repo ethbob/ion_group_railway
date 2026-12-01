@@ -3,7 +3,7 @@ import localFont from "next/font/local"
 import { headers } from "next/headers"
 import { LanguageProvider } from "@/lib/language-context"
 import { getRequestLanguage } from "@/lib/seo"
-import { SITE_URL } from "@/lib/site-meta"
+import { LANGUAGE_COOKIE, SITE_URL } from "@/lib/site-meta"
 import "./globals.css"
 import "./site.css"
 
@@ -36,7 +36,14 @@ export default async function RootLayout({
   const lang = pathname === "/terms" || pathname.startsWith("/terms/") ? "en" : language
 
   return (
-    <html lang={lang} className={`${geist.variable} ${unbounded.variable}`}>
+    <html lang={lang} data-scroll-behavior="smooth" className={`${geist.variable} ${unbounded.variable}`}>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{if(document.cookie.indexOf(${JSON.stringify(LANGUAGE_COOKIE + "=")})!==-1)return;var l=localStorage.getItem("ion-group-language");if(l!=="en"&&l!=="ru")return;document.cookie=${JSON.stringify(LANGUAGE_COOKIE)}+"="+l+"; Path=/; Max-Age=31536000; SameSite=Lax";location.replace(location.pathname+location.search+location.hash);}catch(e){}})();`,
+          }}
+        />
+      </head>
       <body>
         <LanguageProvider initialLanguage={language} hasCookie={hasCookie}>
           {children}

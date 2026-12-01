@@ -36,7 +36,11 @@ function HeroMark() {
   return (
     <div className="hero-mark">
       <picture>
-        <source srcSet="/brand/ion-3d-light-shadow.webp" type="image/webp" />
+        <source
+          srcSet="/brand/ion-3d-light-shadow-480.webp 480w, /brand/ion-3d-light-shadow.webp 887w"
+          sizes="(max-width: 767px) 240px, 400px"
+          type="image/webp"
+        />
         <img
           ref={ref}
           src="/brand/ion-3d-light-shadow.png"
@@ -61,7 +65,7 @@ function FaqList({ items }: { items: { q: string; a: string }[] }) {
         const panelId = `faq-panel-${index}`
         const buttonId = `faq-button-${index}`
         return (
-          <div className={expanded ? "qa open" : "qa"} key={item.q}>
+          <div className={expanded ? "qa open" : "qa"} key={index}>
             <h3>
               <button
                 id={buttonId}

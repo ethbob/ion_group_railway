@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { useLanguage } from "@/lib/language-context"
+import { scrollToTop } from "@/lib/scroll"
 import { TELEGRAM_CHANNEL, TELEGRAM_MANAGER } from "@/lib/translations"
 import { ArrowIcon } from "./arrow-icon"
 
@@ -12,7 +13,15 @@ export function SiteFooter({ home = false }: { home?: boolean }) {
     <footer className="footer">
       <div className="container row">
         {home ? (
-          <a href="#top" aria-label="ION GROUP">
+          <a
+            href="/"
+            aria-label="ION GROUP"
+            onClick={(event) => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
+              event.preventDefault()
+              scrollToTop()
+            }}
+          >
             {logo}
           </a>
         ) : (
