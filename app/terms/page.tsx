@@ -1,45 +1,38 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import type { ReactNode } from "react"
+import { SiteFooter } from "@/components/site/site-footer"
+import { SiteHeader } from "@/components/site/site-header"
+import { TermsToc } from "@/components/site/terms-toc"
 
 export const metadata: Metadata = {
-  title: "Terms of Service | ION GROUP",
+  title: { absolute: "Terms of Service — ION GROUP" },
   description: "Terms of Service for ION GROUP, a Web3 SMM agency.",
+  alternates: { canonical: "/terms" },
 }
 
 const LAST_UPDATED = "9 October 2026"
 
 type Section = { title: string; body: ReactNode }
 
-const P = ({ children }: { children: ReactNode }) => (
-  <p className="text-[16px] text-[#B8B8B8] leading-relaxed mb-4 last:mb-0">{children}</p>
-)
+const P = ({ children }: { children: ReactNode }) => <p>{children}</p>
 
 const UL = ({ items }: { items: ReactNode[] }) => (
-  <ul className="mb-4 last:mb-0 space-y-2.5">
+  <ul>
     {items.map((item, i) => (
-      <li key={i} className="flex gap-3 text-[16px] text-[#B8B8B8] leading-relaxed">
-        <span className="mt-[11px] inline-block w-[4px] h-[4px] shrink-0 rounded-full bg-[#6A6A6A]" />
-        <span>{item}</span>
-      </li>
+      <li key={i}>{item}</li>
     ))}
   </ul>
 )
 
 const OL = ({ items }: { items: ReactNode[] }) => (
-  <ol className="mb-4 last:mb-0 space-y-2.5">
+  <ol>
     {items.map((item, i) => (
-      <li key={i} className="flex gap-3 text-[16px] text-[#B8B8B8] leading-relaxed">
-        <span className="text-accent min-w-[18px]">{i + 1}.</span>
-        <span>{item}</span>
-      </li>
+      <li key={i}>{item}</li>
     ))}
   </ol>
 )
 
-const B = ({ children }: { children: ReactNode }) => (
-  <strong className="font-medium text-foreground">{children}</strong>
-)
+const B = ({ children }: { children: ReactNode }) => <b>{children}</b>
 
 const sections: Section[] = [
   {
@@ -193,15 +186,15 @@ const sections: Section[] = [
           Fees are set in US dollars (USD) in the Order Form. The monthly fee is paid in advance in two equal
           installments.
         </P>
-        <div className="border-t border-border mb-6">
+        <div className="fee-table">
           {[
             ["Installment 1", "50%", "Before the Billing Period starts. For the first month, before work starts"],
             ["Installment 2", "50%", "On the 15th day of the Billing Period"],
           ].map(([name, share, due]) => (
-            <div key={name} className="grid grid-cols-[1fr_auto] md:grid-cols-[180px_80px_1fr] gap-x-6 gap-y-1 py-4 border-b border-border">
-              <div className="text-[15px] text-foreground font-medium">{name}</div>
-              <div className="text-[15px] text-foreground text-right md:text-left">{share}</div>
-              <div className="col-span-2 md:col-span-1 text-[15px] text-[#B8B8B8]">{due}</div>
+            <div key={name} className="fee-row">
+              <b>{name}</b>
+              <span>{share}</span>
+              <span>{due}</span>
             </div>
           ))}
         </div>
@@ -350,8 +343,8 @@ const sections: Section[] = [
     body: (
       <>
         <P>
-          These Terms and any dispute arising from them are governed by the laws of England and Wales. The courts
-          of England and Wales have exclusive jurisdiction.
+          These Terms and any dispute arising from them are governed by the laws. The courts
+          have exclusive jurisdiction.
         </P>
         <P>Before going to court, both parties will try to resolve any dispute in good faith within 30 days.</P>
       </>
@@ -371,90 +364,39 @@ const sections: Section[] = [
   },
 ]
 
-const pad = (n: number) => String(n).padStart(2, "0")
-
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-background text-foreground font-sans">
-      <nav className="flex justify-between items-center px-6 md:px-12 py-[18px] border-b border-border">
-        <Link href="/" className="text-[19px] font-medium tracking-tight hover:text-accent transition-colors">
-          ION GROUP
-        </Link>
-        <Link
-          href="/"
-          className="text-[14px] text-muted-foreground uppercase tracking-[2px] hover:text-foreground transition-colors"
-        >
-          ← Back
-        </Link>
-      </nav>
-
-      <header className="px-6 md:px-12 pt-20 md:pt-28 pb-14 md:pb-20 border-b border-border">
-        <div className="text-[13px] text-accent tracking-[2px] uppercase mb-8 flex items-center">
-          <span className="inline-block w-[5px] h-[5px] rounded-full bg-current mr-2.5" />
-          Legal
+    <>
+      <SiteHeader variant="terms" />
+      <main>
+        <div className="container terms-head">
+          <h1 className="t-h1">Terms of Service</h1>
+          <p className="upd t-small">Last updated: {LAST_UPDATED}</p>
         </div>
-        <h1 className="text-[44px] md:text-[80px] font-medium leading-[1.02] tracking-[-0.02em] mb-6">
-          Terms of Service
-        </h1>
-        <p className="text-[14px] text-[#7A7A7A] uppercase tracking-[2px]">Last updated: {LAST_UPDATED}</p>
-      </header>
-
-      <main className="px-6 md:px-12">
-        <div className="md:grid md:grid-cols-[220px_1fr] md:gap-16">
-          {/* Contents — desktop only */}
-          <aside className="hidden md:block pt-16">
-            <div className="sticky top-10">
-              <div className="text-[12px] text-accent uppercase tracking-[2px] mb-5">Contents</div>
-              <ol className="space-y-2">
-                {sections.map((s, i) => (
-                  <li key={s.title}>
-                    <a
-                      href={`#s${i + 1}`}
-                      className="flex gap-3 text-[13px] text-[#7A7A7A] hover:text-foreground transition-colors leading-snug"
-                    >
-                      <span className="min-w-[20px]">{pad(i + 1)}</span>
-                      <span>{s.title}</span>
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </aside>
-
-          <div className="max-w-[720px]">
-            {sections.map((s, i) => (
-              <section key={s.title} id={`s${i + 1}`} className="scroll-mt-8 py-10 md:py-12 border-b border-border">
-                <div className="flex gap-5 items-baseline mb-5">
-                  <span className="text-[14px] text-accent tracking-[2px] font-medium min-w-[28px]">{pad(i + 1)}</span>
-                  <h2 className="text-[22px] md:text-[26px] font-medium tracking-[-0.01em] leading-tight">{s.title}</h2>
-                </div>
-                <div className="md:pl-[48px]">{s.body}</div>
-              </section>
-            ))}
-
-            <div className="py-12">
-              <P>
+        <div className="container terms">
+          <div className="grid">
+            <TermsToc items={sections.map((section, index) => ({ id: `s${index + 1}`, title: section.title }))} />
+            <article className="article">
+              {sections.map((section, index) => (
+                <section key={section.title} id={`s${index + 1}`}>
+                  <h2>
+                    <span className="n">{index + 1}.</span>
+                    {section.title}
+                  </h2>
+                  {section.body}
+                </section>
+              ))}
+              <p>
                 Questions about these Terms:{" "}
-                <Link
-                  href="https://t.me/ion_contact"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-foreground underline underline-offset-4 decoration-[#555] hover:decoration-foreground"
-                >
+                <a href="https://t.me/ion_contact" target="_blank" rel="noopener">
                   Telegram @ion_contact
-                </Link>
-              </P>
-            </div>
+                </a>
+              </p>
+            </article>
           </div>
         </div>
       </main>
-
-      <footer className="flex flex-col md:flex-row justify-between items-center gap-4 px-6 md:px-12 py-12 border-t border-border">
-        <Link href="/" className="text-[18px] font-medium hover:text-accent transition-colors">
-          ION GROUP
-        </Link>
-        <div className="text-[14px] text-[#7A7A7A]">© 2026 ION GROUP</div>
-      </footer>
-    </div>
+      <SiteFooter />
+    </>
   )
 }

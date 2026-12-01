@@ -1,56 +1,106 @@
 "use client"
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
-import { translations, type Language, type Translations } from "./translations"
+import { EN_DESCRIPTION, EN_TITLE, LANGUAGE_COOKIE } from "./site-meta"
+import { translations, type Language } from "./translations"
 
 interface LanguageContextType {
   language: Language
   setLanguage: (lang: Language) => void
-  t: Translations
+  t: (typeof translations)["en"]
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined)
 
 const STORAGE_KEY = "ion-group-language"
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<Language>("en")
-  const [mounted, setMounted] = useState(false)
+function writeCookie(lang: Language) {
+  document.cookie = `${LANGUAGE_COOKIE}=${lang}; Path=/; Max-Age=31536000; SameSite=Lax`
+}
 
-  useEffect(() => {
-    // Check localStorage for user preference, otherwise default to English
-    const stored = localStorage.getItem(STORAGE_KEY) as Language | null
-    if (stored && (stored === "en" || stored === "ru")) {
-      setLanguageState(stored)
-    }
-    // If no stored preference, keep default "en" (no auto-detection)
-    setMounted(true)
-  }, [])
+function setNamedMeta(name: string, content: string | null) {
+  const selector = `meta[name="${name}"]`
+  let el = document.head.querySelector(selector)
+  if (!content) {
+    el?.remove()
+    return
+  }
+  if (!el) {
+    el = document.createElement("meta")
+    el.setAttribute("name", name)
+    document.head.appendChild(el)
+  }
+  el.setAttribute("content", content)
+}
+
+function setPropertyMeta(property: string, content: string | null) {
+  const selector = `meta[property="${property}"]`
+  let el = document.head.querySelector(selector)
+  if (!content) {
+    el?.remove()
+    return
+  }
+  if (!el) {
+    el = document.createElement("meta")
+    el.setAttribute("property", property)
+    document.head.appendChild(el)
+  }
+  el.setAttribute("content", content)
+}
+
+export function LanguageProvider({
+  initialLanguage,
+  hasCookie,
+  children,
+}: {
+  initialLanguage: Language
+  hasCookie: boolean
+  children: ReactNode
+}) {
+  const [language, setLanguageState] = useState<Language>(initialLanguage)
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang)
     localStorage.setItem(STORAGE_KEY, lang)
+    writeCookie(lang)
   }
 
-  // Keep the <html lang> attribute in sync with the selected language
-  // (important for SEO and screen readers).
+  useEffect(() => {
+    if (!hasCookie) {
+      const stored = localStorage.getItem(STORAGE_KEY)
+      if ((stored === "en" || stored === "ru") && stored !== language) {
+        setLanguage(stored)
+        return
+      }
+    }
+    localStorage.setItem(STORAGE_KEY, language)
+  }, [hasCookie, language])
+
   useEffect(() => {
     document.documentElement.lang = language
+    // Homepage SEO follows the selected language. Russian strings are not approved, so they stay unset.
+    if (window.location.pathname !== "/") return
+    if (language === "en") {
+      document.title = EN_TITLE
+      setNamedMeta("description", EN_DESCRIPTION)
+      setPropertyMeta("og:title", EN_TITLE)
+      setPropertyMeta("og:description", EN_DESCRIPTION)
+      setNamedMeta("twitter:card", "summary")
+      setNamedMeta("twitter:title", EN_TITLE)
+      setNamedMeta("twitter:description", EN_DESCRIPTION)
+    } else {
+      document.title = ""
+      setNamedMeta("description", null)
+      setPropertyMeta("og:title", null)
+      setPropertyMeta("og:description", null)
+      setNamedMeta("twitter:title", null)
+      setNamedMeta("twitter:description", null)
+      setNamedMeta("twitter:card", null)
+    }
   }, [language])
 
-  const t = translations[language]
-
-  // Prevent hydration mismatch by rendering with default until mounted
-  if (!mounted) {
-    return (
-      <LanguageContext.Provider value={{ language: "en", setLanguage, t: translations.en }}>
-        {children}
-      </LanguageContext.Provider>
-    )
-  }
-
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t }}>
+    <LanguageContext.Provider value={{ language, setLanguage, t: translations[language] }}>
       {children}
     </LanguageContext.Provider>
   )
