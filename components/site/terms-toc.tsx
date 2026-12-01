@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 
-export function TermsToc({ items }: { items: { id: string; title: string }[] }) {
+export function TermsToc({ items, label = "Contents" }: { items: { id: string; title: string }[]; label?: string }) {
   const [current, setCurrent] = useState(items[0]?.id ?? "")
 
   useEffect(() => {
@@ -22,14 +22,14 @@ export function TermsToc({ items }: { items: { id: string; title: string }[] }) 
   }, [items])
 
   return (
-    <nav className="toc" aria-label="Contents">
-      <h2>Contents</h2>
+    <nav className="toc" aria-label={label}>
+      <h2>{label}</h2>
       <ol>
         {items.map((item, index) => (
           <li key={item.id}>
             <a href={`#${item.id}`} className={current === item.id ? "on" : undefined} aria-current={current === item.id ? "true" : undefined}>
               <span className="n">{index + 1}.</span>
-              {item.title}
+              <span className="toc-t">{item.title}</span>
             </a>
           </li>
         ))}

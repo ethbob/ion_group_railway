@@ -1,8 +1,10 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect, useId, useRef, useState } from "react"
+import { usePathname, useRouter } from "next/navigation"
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react"
 import { useLanguage } from "@/lib/language-context"
+import { homePath, localePath } from "@/lib/locale-path"
 import { scrollToTop } from "@/lib/scroll"
 import { CALENDLY, translations } from "@/lib/translations"
 import { Mark } from "./mark"
@@ -17,6 +19,23 @@ const NAV = [
 
 function LangSwitch() {
   const { language, setLanguage, t } = useLanguage()
+  const pathname = usePathname()
+  const router = useRouter()
+  const choose = (next: "en" | "ru") => {
+    if (next === language) return
+    const anchor = [...document.querySelectorAll<HTMLElement>("section[id], footer")].find((el) => {
+      const box = el.getBoundingClientRect()
+      return box.top <= 120 && box.bottom > 120
+    })
+    if (anchor?.id) {
+      sessionStorage.setItem("ion-lang-anchor", JSON.stringify({ id: anchor.id, top: anchor.getBoundingClientRect().top }))
+    } else {
+      sessionStorage.setItem("ion-lang-anchor", JSON.stringify({ y: window.scrollY }))
+    }
+    setLanguage(next)
+    const hash = window.location.hash
+    router.push(`${localePath(pathname, next)}${hash}`, { scroll: false })
+  }
   return (
     <div className="lang" role="group" aria-label={t.a11y.language} data-lang={language}>
       <span className="lang-thumb" aria-hidden="true" />
@@ -24,7 +43,7 @@ function LangSwitch() {
         type="button"
         className={language === "en" ? "on" : undefined}
         aria-pressed={language === "en"}
-        onClick={() => setLanguage("en")}
+        onClick={() => choose("en")}
       >
         EN
       </button>
@@ -32,7 +51,7 @@ function LangSwitch() {
         type="button"
         className={language === "ru" ? "on" : undefined}
         aria-pressed={language === "ru"}
-        onClick={() => setLanguage("ru")}
+        onClick={() => choose("ru")}
       >
         RU
       </button>
@@ -41,12 +60,12 @@ function LangSwitch() {
 }
 
 function Logo({ href, onClick }: { href: string; onClick?: () => void }) {
+  const pathname = usePathname()
   const img = <img className="logo2d" src="/brand/ion-lockup-light.svg" alt="" width={1662} height={659} />
-  if (href === "#top") {
-    // On the home page the logo scrolls to the top. "#top" pointed at the sticky header, which is always in view.
+  if (pathname === href) {
     return (
       <a
-        href="/"
+        href={href}
         aria-label="ION GROUP"
         onClick={(event) => {
           if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
@@ -67,7 +86,25 @@ function Logo({ href, onClick }: { href: string; onClick?: () => void }) {
 }
 
 export function SiteHeader({ variant = "home" }: { variant?: "home" | "terms" }) {
-  const { t } = useLanguage()
+  const { language, t } = useLanguage()
+  const pathname = usePathname()
+  const homeHref = homePath(language)
+
+  // Client navigation can shift the page when the other language is a different height. Put the same section back.
+  useLayoutEffect(() => {
+    const raw = sessionStorage.getItem("ion-lang-anchor")
+    if (!raw) return
+    sessionStorage.removeItem("ion-lang-anchor")
+    const saved = JSON.parse(raw) as { id?: string; top?: number; y?: number }
+    if (saved.id && saved.top != null) {
+      const el = document.getElementById(saved.id)
+      if (!el) return
+      const delta = el.getBoundingClientRect().top - saved.top
+      if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: "instant" })
+      return
+    }
+    if (saved.y != null) window.scrollTo({ top: saved.y, behavior: "instant" })
+  }, [pathname])
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const [current, setCurrent] = useState("")
@@ -203,10 +240,11 @@ export function SiteHeader({ variant = "home" }: { variant?: "home" | "terms" })
     return (
       <header className={scrolled ? "header is-scrolled" : "header"} id="top">
         <div className="container">
-          <Logo href="/" />
-          <Link className="link back" href="/">
-            ← Back
+          <Logo href={homeHref} />
+          <Link className="link back" href={homeHref}>
+            {language === "ru" ? "← Назад" : "← Back"}
           </Link>
+          <LangSwitch />
         </div>
       </header>
     )
@@ -216,7 +254,7 @@ export function SiteHeader({ variant = "home" }: { variant?: "home" | "terms" })
     <>
       <header className={scrolled ? "header is-scrolled" : "header"} id="top">
         <div className="container">
-          <Logo href="#top" />
+          <Logo href={homeHref} />
           <nav className="nav" aria-label={t.a11y.navPrimary}>
             {NAV.map((item) => (
               <a
@@ -263,7 +301,7 @@ export function SiteHeader({ variant = "home" }: { variant?: "home" | "terms" })
       >
         <div className="mmenu-top">
           <Logo
-            href="#top"
+            href={homeHref}
             onClick={() => {
               setOpen(false)
             }}
